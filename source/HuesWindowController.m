@@ -53,7 +53,7 @@
     if (!self) return nil;
     
     self.colorPanel = [NSColorPanel sharedColorPanel];
-    [self.colorPanel setStyleMask:NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask | NSResizableWindowMask];
+    [self.colorPanel setStyleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable];
     [self.colorPanel setTitle:@"Hues"];
     [self.colorPanel setDelegate:self];
     [self.colorPanel setShowsAlpha:YES];
@@ -109,7 +109,7 @@
     NSShadow *shadow = [[NSShadow alloc] init];
     [shadow setShadowColor:[NSColor colorWithCalibratedWhite:1.0 alpha:0.5]];
     [shadow setShadowOffset:NSMakeSize(0, -1)];
-    NSDictionary *attributes = [NSDictionary dictionaryWithObjectsAndKeys:shadow, NSShadowAttributeName, [NSFont fontWithName:@"Lucida Grande" size:14.0], NSFontAttributeName, nil];
+    NSDictionary *attributes = [NSDictionary dictionaryWithObjectsAndKeys:shadow, NSShadowAttributeName, [NSFont systemFontOfSize:14.0 weight:NSFontWeightMedium], NSFontAttributeName, [NSColor colorWithWhite:0.0 alpha:1.0], NSForegroundColorAttributeName, nil];
     
     NSAttributedString *hexString = [[NSAttributedString alloc] initWithString:[color hues_hex] attributes:attributes];
     NSAttributedString *rgbString = [[NSAttributedString alloc] initWithString:[color hues_rgb] attributes:attributes];
@@ -134,8 +134,8 @@
 
 - (void)copyToClipboard:(NSString *)value {
     NSPasteboard *pasteboard = NSPasteboard.generalPasteboard;
-    [pasteboard declareTypes:[NSArray arrayWithObject:NSStringPboardType] owner:self];
-    [pasteboard setString:value forType:NSStringPboardType];
+    [pasteboard declareTypes:[NSArray arrayWithObject:NSPasteboardTypeString] owner:self];
+    [pasteboard setString:value forType:NSPasteboardTypeString];
 }
 
 #pragma mark - Color input

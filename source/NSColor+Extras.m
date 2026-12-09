@@ -151,7 +151,7 @@
 
 - (NSString *)hues_hslWithFormat:(NSString *)format {
     int hue;
-    float red, green, blue, alpha, saturation, lightness, max, min, delta;
+    float red, green, blue, saturation, lightness, max, min, delta;
     
     NSColor *color = [self hues_convertedColor];
     
@@ -159,7 +159,6 @@
         red = [color redComponent];
         green = [color greenComponent];
         blue = [color blueComponent];
-        alpha = [color alphaComponent];
         
         max = MAX(red, MAX(green, blue));
         min = MIN(red, MIN(green, blue));
@@ -227,8 +226,10 @@
 }
 
 - (NSColor *)hues_convertedColor {
-    if (self.colorSpaceName != NSCalibratedRGBColorSpace && self.colorSpaceName != NSDeviceRGBColorSpace) {
-        return [self colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+    // Convert colors in other color spaces to calibrated RGB so components can be read.
+    if (![self.colorSpace isEqual:[NSColorSpace genericRGBColorSpace]] &&
+        ![self.colorSpace isEqual:[NSColorSpace deviceRGBColorSpace]]) {
+        return [self colorUsingColorSpace:[NSColorSpace genericRGBColorSpace]];
     } else {
         return self;
     }
