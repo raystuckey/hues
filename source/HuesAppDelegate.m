@@ -31,8 +31,23 @@
 @implementation HuesAppDelegate
 
 - (void)applicationWillFinishLaunching:(NSNotification *)notification {
+    // The shared color panel autosaves its window frame and its internal split
+    // view's divider layout. Stale values from older builds — or from the user
+    // having used the system color panel — make the panel restore its content
+    // at a height the window cannot fit, which is why Hues used to open at
+    // maximum height every launch. Clear them before the panel is realized so
+    // it starts from its natural layout; HuesWindowController takes over the
+    // window frame from there with its own autosave name.
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"NSWindow Frame NSColorPanel"];
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"NSSplitView Subview Frames NSColorPanelSplitView"];
     [HuesPreferences registerDefaults];
     [NSColorPanel setPickerMask:[HuesPreferences pickerMask]];
+    // Hues is a single-window utility that quits when its window closes, so
+    // window restoration does not apply to it. Opt out so that a previous
+    // session that was killed or crashed does not hold up launch behind a
+    // "restore windows?" prompt.
+    [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"NSQuitAlwaysKeepsWindows"];
+    [[NSColorPanel sharedColorPanel] setRestorable:NO];
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
