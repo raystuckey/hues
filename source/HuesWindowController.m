@@ -113,9 +113,10 @@
 - (void)updateLabelsWithColor:(NSColor *)color {
     // Setup overlay text attributes
     NSShadow *shadow = [[NSShadow alloc] init];
-    [shadow setShadowColor:[NSColor colorWithCalibratedWhite:1.0 alpha:0.5]];
+    [shadow setShadowColor:[NSColor hues_dynamicColorWithLight:[NSColor colorWithCalibratedWhite:1.0 alpha:0.5] dark:[NSColor colorWithCalibratedWhite:0.0 alpha:0.5]]];
     [shadow setShadowOffset:NSMakeSize(0, -1)];
-    NSDictionary *attributes = [NSDictionary dictionaryWithObjectsAndKeys:shadow, NSShadowAttributeName, [NSFont systemFontOfSize:14.0 weight:NSFontWeightMedium], NSFontAttributeName, [NSColor colorWithWhite:0.0 alpha:1.0], NSForegroundColorAttributeName, nil];
+    // White text with a dark shadow in dark mode, black text with a light shadow in light mode.
+    NSDictionary *attributes = [NSDictionary dictionaryWithObjectsAndKeys:shadow, NSShadowAttributeName, [NSFont systemFontOfSize:14.0 weight:NSFontWeightMedium], NSFontAttributeName, [NSColor hues_dynamicColorWithLight:[NSColor colorWithWhite:0.0 alpha:1.0] dark:[NSColor colorWithWhite:1.0 alpha:1.0]], NSForegroundColorAttributeName, nil];
     
     NSAttributedString *hexString = [[NSAttributedString alloc] initWithString:[color hues_hex] attributes:attributes];
     NSAttributedString *rgbString = [[NSAttributedString alloc] initWithString:[color hues_rgb] attributes:attributes];

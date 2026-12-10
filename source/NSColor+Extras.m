@@ -259,4 +259,11 @@
     return result;
 }
 
++ (NSColor *)hues_dynamicColorWithLight:(NSColor *)light dark:(NSColor *)dark {
+    return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *appearance) {
+        NSAppearanceName match = [appearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameDarkAqua, NSAppearanceNameAqua]];
+        return (match == NSAppearanceNameDarkAqua) ? dark : light;
+    }];
+}
+
 @end

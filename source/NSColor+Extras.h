@@ -41,5 +41,6 @@
 - (NSString *)hues_hslaWithFormat:(NSString *)format;
 - (NSColor *)hues_convertedColor;
 + (NSColor *)hues_colorFromHex:(NSString *)hex;
++ (NSColor *)hues_dynamicColorWithLight:(NSColor *)light dark:(NSColor *)dark;
 
 @end
