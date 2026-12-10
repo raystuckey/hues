@@ -29,21 +29,28 @@
 #define BORDER_INSET 20
 #define TOP_SEPARATOR_OFFSET 130
 #define BOTTOM_SEPARATOR_OFFSET 68
+#define TOP_GAP 5
 
 @implementation HuesColorsView
 
 - (void)drawRect:(NSRect)dirtyRect {
+    NSRect bounds = self.bounds;
+    
+    // Leave a TOP_GAP point strip at the top of the view transparent so the color
+    // panel's own background shows through between the alpha bar and the box.
+    NSRect box = NSMakeRect(0, 0, bounds.size.width, bounds.size.height - TOP_GAP);
+    
     NSColor *backgroundColor = [NSColor colorWithWhite:BACKGROUND_GRAY_VALUE / 255.0 alpha:1.0];
     [backgroundColor set];
-    NSRectFill(self.bounds);
+    NSRectFill(box);
     
     [[NSColor colorWithWhite:BORDER_GRAY_VALUE / 255.0 alpha:1.0] set];
     // Top border
-    NSRectFill(NSMakeRect(0, self.bounds.size.height - 1, self.bounds.size.width, 1));
+    NSRectFill(NSMakeRect(0, box.origin.y + box.size.height - 1, box.size.width, 1));
     
     // Separator lines - this is a crappy way to do this, but currently the view doesn't resize vertically
-    NSRectFill(NSMakeRect(BORDER_INSET, TOP_SEPARATOR_OFFSET, self.bounds.size.width - (BORDER_INSET * 2), 1));
-    NSRectFill(NSMakeRect(BORDER_INSET, BOTTOM_SEPARATOR_OFFSET, self.bounds.size.width - (BORDER_INSET * 2), 1));
+    NSRectFill(NSMakeRect(BORDER_INSET, TOP_SEPARATOR_OFFSET, bounds.size.width - (BORDER_INSET * 2), 1));
+    NSRectFill(NSMakeRect(BORDER_INSET, BOTTOM_SEPARATOR_OFFSET, bounds.size.width - (BORDER_INSET * 2), 1));
 }
 
 @end
