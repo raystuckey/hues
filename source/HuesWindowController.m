@@ -55,6 +55,12 @@
     self.colorPanel = [NSColorPanel sharedColorPanel];
     [self.colorPanel setStyleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable];
     [self.colorPanel setTitle:@"Hues"];
+    // Use the expanded toolbar layout so the five color-mode buttons (Wheel, Sliders,
+    // Palette, Image Palettes, Crayons) all show in a row, instead of collapsing into
+    // an overflow (>>) menu when the accessory view below is present.
+    if (@available(macOS 11.0, *)) {
+        [self.colorPanel setToolbarStyle:NSWindowToolbarStyleExpanded];
+    }
     [self.colorPanel setDelegate:self];
     [self.colorPanel setShowsAlpha:YES];
     [self.colorPanel setFloatingPanel:NO];
