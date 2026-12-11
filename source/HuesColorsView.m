@@ -50,6 +50,12 @@
             button.image = [self copySymbolImage];
             button.title = @"";
             button.imagePosition = NSImageOnly;
+            // Use the new Liquid Glass bezel style so the button matches the
+            // glass treatment used by the system elsewhere. It only exists on
+            // macOS 26+, so on older systems the button keeps the default bezel.
+            if (@available(macOS 26.0, *)) {
+                button.bezelStyle = NSBezelStyleGlass;
+            }
         }
     }
 }
