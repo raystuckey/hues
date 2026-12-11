@@ -30,7 +30,7 @@
 #define BORDER_INSET 20
 #define TOP_SEPARATOR_OFFSET 130
 #define BOTTOM_SEPARATOR_OFFSET 68
-#define TOP_GAP 5
+#define TOP_GAP 15
 
 @implementation HuesColorsView
 
@@ -43,14 +43,60 @@
     for (NSView *subview in self.subviews) {
         if ([subview isKindOfClass:[NSTextField class]]) {
             [(NSTextField *)subview setBackgroundColor:[NSColor clearColor]];
+        } else if ([subview isKindOfClass:[NSButton class]]) {
+            // Show the standard macOS copy symbol (two overlapping pages) instead
+            // of the word "Copy", matching the icon used by the system elsewhere.
+            NSButton *button = (NSButton *)subview;
+            button.image = [self copySymbolImage];
+            button.title = @"";
+            button.imagePosition = NSImageOnly;
         }
     }
 }
 
+// Returns the copy symbol pre-drawn in the same color the value text uses.
+// On recent macOS versions NSButton draws symbol images in the accent color
+// (ignoring the template flag and contentTintColor), so bake the color into
+// the bitmap ourselves to guarantee the icon matches the text next to it.
+- (NSImage *)copySymbolImage {
+    NSImage *symbol = [NSImage imageWithSystemSymbolName:@"doc.on.doc"
+                                   accessibilityDescription:@"Copy"];
+    if (!symbol) {
+        return nil;
+    }
+
+    NSImage *tinted = [[NSImage alloc] initWithSize:[symbol size]];
+    [tinted lockFocus];
+    NSRect rect = NSMakeRect(0, 0, [symbol size].width, [symbol size].height);
+    [symbol drawInRect:rect fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
+    [[self valueTextColor] set];
+    NSRectFillUsingOperation(rect, NSCompositingOperationSourceAtop);
+    [tinted unlockFocus];
+    return tinted;
+}
+
+// The color the hex/RGB/HSL text is drawn in: pure black in light mode,
+// pure white in dark mode (see HuesWindowController), resolved to a concrete
+// color here so it can be baked into the icon bitmap.
+- (NSColor *)valueTextColor {
+    NSAppearanceName match = [self.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameDarkAqua, NSAppearanceNameAqua]];
+    return (match == NSAppearanceNameDarkAqua) ? [NSColor whiteColor] : [NSColor blackColor];
+}
+
 - (void)viewDidChangeEffectiveAppearance {
     [super viewDidChangeEffectiveAppearance];
-    // The box and separator colors depend on the current appearance, so force a
-    // redraw when the user switches between light and dark mode.
+    // The icon colors are baked into bitmaps, so rebuild the copy icons and
+    // the box and separator colors when the user switches between light and
+    // dark mode.
+    for (NSView *subview in self.subviews) {
+        if ([subview isKindOfClass:[NSButton class]]) {
+            NSButton *button = (NSButton *)subview;
+            if (button.image) {
+                button.image = [self copySymbolImage];
+            }
+            [button setNeedsDisplay:YES];
+        }
+    }
     self.needsDisplay = YES;
 }
 
